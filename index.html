@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bolsillo</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6c5ce7">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--tx:#14162b;--mu:#6b6f8a;--ln:#e6e8f2;--pr:#6c5ce7;--pr2:#a29bfe;--gs:#ff6b6b;--sv:#00b894;--sh:0 6px 24px rgba(40,40,90,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1020;--card:#1a1c33;--tx:#f1f2ff;--mu:#9a9dc0;--ln:#2a2d4d;--sh:0 6px 24px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1020;--card:#1a1c33;--tx:#f1f2ff;--mu:#9a9dc0;--ln:#2a2d4d;--sh:0 6px 24px rgba(0,0,0,.4);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:480px;margin:0 auto;padding:18px 16px 96px}
+h1{font-size:22px;margin:4px 0 14px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--sh);margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;color:var(--mu);padding:10px;border-radius:11px;font-weight:600;font-size:14px}
+.seg button.on{background:var(--pr);color:#fff}
+.hero{border-radius:22px;padding:22px;color:#fff;margin-bottom:14px;box-shadow:var(--sh)}
+.hero.g{background:linear-gradient(135deg,#6c5ce7,#ff6b9d)}
+.hero.s{background:linear-gradient(135deg,#00b894,#0984e3)}
+.hero small{opacity:.85;font-size:13px}
+.hero .big{font-size:38px;font-weight:800;margin:4px 0}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{font-size:15px;margin:0 0 12px}
+.row{display:flex;gap:10px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:15px;margin-bottom:10px;font-family:inherit}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:15px;color:#fff;background:var(--pr)}
+.btn.sv{background:var(--sv)}
+.btn:disabled{opacity:.6}
+.bar{margin-bottom:10px;font-size:13px}
+.bar div.t{height:8px;background:var(--ln);border-radius:8px;overflow:hidden;margin-top:5px}
+.bar div.t i{display:block;height:100%;background:linear-gradient(90deg,var(--pr),var(--pr2));border-radius:8px}
+.it{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
+.it:first-of-type{border-top:0}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:20px}
+.it .m{flex:1;min-width:0}.it .m b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it .m span{font-size:12px;color:var(--mu)}
+.it .a{font-weight:700}.it .x{border:0;background:none;color:var(--mu);font-size:18px}
+.neg{color:var(--gs)}.pos{color:var(--sv)}
+.empty{text-align:center;color:var(--mu);padding:14px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--bg);border-radius:14px;padding:14px}.mini small{color:var(--mu);font-size:12px}.mini b{display:block;font-size:22px;margin-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--ln);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav div{display:flex;width:100%;max-width:480px}
+nav button{flex:1;border:0;background:none;color:var(--mu);font-size:12px;font-weight:600;padding:6px}
+nav button span{display:block;font-size:22px}
+nav button.on{color:var(--pr)}
+.ai{white-space:pre-wrap;font-size:14px;line-height:1.55}
+.ch{display:flex;gap:8px;align-items:flex-end}.ch div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.ch i{display:block;width:100%;border-radius:8px 8px 4px 4px;min-height:3px}.ch span{font-size:11px;color:var(--mu)}.pg{height:12px;background:var(--ln);border-radius:12px;overflow:hidden;margin:8px 0}.pg i{display:block;height:100%;background:linear-gradient(90deg,#00b894,#0984e3);border-radius:12px}.hid{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>💜 Bolsillo</h1>
+  <div class="seg" id="per"></div>
+  <div id="v"></div>
+</div>
+<nav><div>
+  <button data-t="g"><span>💸</span>Gastos</button>
+  <button data-t="s"><span>🐷</span>Ahorro</button>
+  <button data-t="i"><span>✨</span>IA</button>
+</div></nav>
+<script>
+const K='mis_finanzas_v1';
+let S={g:[],a:[]},T='g',P='week',AI='';
+try{S=JSON.parse(localStorage.getItem(K))||S}catch(e){}
+S.meta=S.meta||0;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n).toLocaleString('es',{maximumFractionDigits:2});
+const CAT={comida:'🍔',transporte:'🚌',casa:'🏠',ocio:'🎮',salud:'💊',compras:'🛍️',otros:'📦'};
+const nowIn=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function start(p){const d=new Date();d.setHours(0,0,0,0);if(p==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7))}else d.setDate(1);return d}
+const inP=(x,p)=>new Date(x.d)>=start(p||P);
+const sum=l=>l.reduce((a,b)=>a+b.m,0);
+const fmt=d=>new Date(d).toLocaleString('es',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function seg(){ $('#per').innerHTML=['week','month'].map(p=>`<button class="${P===p?'on':''}" data-p="${p}">${p==='week'?'Esta semana':'Este mes'}</button>`).join(''); }
+function chart(arr,col){const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);ds.push(d)}const v=ds.map(d=>sum(arr.filter(x=>new Date(x.d).toDateString()===d.toDateString())));const mx=Math.max(...v,1);return `<div class="ch">${ds.map((d,i)=>`<div><small style="font-size:10px;color:var(--mu)">${v[i]?money(v[i]):''}</small><i style="height:${v[i]/mx*80}px;background:${col}"></i><span>${d.toLocaleDateString('es',{weekday:'short'})}</span></div>`).join('')}</div>`}
+function list(arr,type){
+  if(!arr.length)return '<div class="empty">Aún no hay registros</div>';
+  return arr.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="it"><div class="ic">${type==='g'?CAT[x.c]||'📦':'🐷'}</div><div class="m"><b>${esc(x.n||(type==='g'?x.c:'Ahorro'))}</b><span>${fmt(x.d)}</span></div><div class="a ${type==='g'?'neg':'pos'}">${type==='g'?'-':'+'}${money(x.m)}</div><button class="x" data-del="${type}:${x.id}">✕</button></div>`).join('');
+}
+function view(){
+  seg();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===T));
+  $('#per').classList.toggle('hid',T==='i');
+  if(T==='g'){
+    const l=S.g.filter(x=>inP(x)),tot=sum(l),by={};
+    l.forEach(x=>by[x.c]=(by[x.c]||0)+x.m);
+    const bars=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bar"><div style="display:flex;justify-content:space-between"><span>${CAT[c]} ${c}</span><b>${money(v)}</b></div><div class="t"><i style="width:${v/tot*100}%"></i></div></div>`).join('');
+    $('#v').innerHTML=`<div class="hero g"><small>Total gastado ${P==='week'?'esta semana':'este mes'}</small><div class="big">${money(tot)}</div><small>${l.length} gasto${l.length===1?'':'s'} registrados</small></div>
+    <div class="card"><h2>➕ Nuevo gasto</h2><input id="m" type="number" inputmode="decimal" placeholder="Monto"><select id="c">${Object.keys(CAT).map(c=>`<option value="${c}">${CAT[c]} ${c}</option>`).join('')}</select><input id="n" placeholder="Descripción (opcional)"><input id="d" type="datetime-local" value="${nowIn()}"><button class="btn" data-add="g">Guardar gasto</button></div>
+    <div class="card"><h2>📈 Últimos 7 días</h2>${chart(S.g,'var(--pr)')}</div>
+    ${bars?`<div class="card"><h2>Por categoría</h2>${bars}</div>`:''}
+    <div class="card"><h2>Historial</h2>${list(l,'g')}</div>`;
+  }else if(T==='s'){
+    const tot=sum(S.a),pct=S.meta>0?Math.min(100,tot/S.meta*100):0,l=S.a.filter(x=>inP(x)),w=sum(S.a.filter(x=>inP(x,'week'))),mo=sum(S.a.filter(x=>inP(x,'month'))),gw=sum(S.g.filter(x=>inP(x,'week'))),gm=sum(S.g.filter(x=>inP(x,'month')));
+    $('#v').innerHTML=`<div class="hero s"><small>Ahorrado ${P==='week'?'esta semana':'este mes'}</small><div class="big">${money(sum(l))}</div><small>${l.length} aporte${l.length===1?'':'s'}</small></div>
+    <div class="card"><h2>🐷 Programar ahorro</h2><input id="m" type="number" inputmode="decimal" placeholder="¿Cuánto vas a ahorrar?"><input id="d" type="datetime-local" value="${nowIn()}"><input id="n" placeholder="Meta o nota (opcional)"><button class="btn sv" data-add="a">Guardar ahorro</button></div>
+    <div class="card"><h2>🎯 Meta de ahorro</h2>${S.meta>0?`<div style="display:flex;justify-content:space-between;font-size:14px"><b>${money(tot)}</b><span style="color:var(--mu)">de ${money(S.meta)}</span></div><div class="pg"><i style="width:${pct}%"></i></div><p style="font-size:13px;color:var(--mu);margin:0 0 12px">${pct>=100?'🎉 ¡Meta lograda!':'Te faltan '+money(S.meta-tot)+' ('+Math.round(pct)+'%)'}</p>`:''}<input id="mt" type="number" inputmode="decimal" placeholder="Define tu meta total ($)"><button class="btn sv" data-meta="1">Guardar meta</button></div>
+    <div class="card"><h2>📈 Ahorro últimos 7 días</h2>${chart(S.a,'var(--sv)')}</div>
+    <div class="card"><h2>📊 Resumen</h2><div class="two"><div class="mini"><small>Ahorro semana</small><b class="pos">${money(w)}</b></div><div class="mini"><small>Ahorro mes</small><b class="pos">${money(mo)}</b></div></div>
+    <p style="font-size:14px;color:var(--mu);line-height:1.5;margin:12px 0 0">Esta semana ahorraste <b class="pos">${money(w)}</b> y gastaste <b class="neg">${money(gw)}</b>. En el mes llevas <b class="pos">${money(mo)}</b> ahorrados y <b class="neg">${money(gm)}</b> gastados.</p></div>
+    <div class="card"><h2>Historial de ahorro</h2>${list(l,'a')}</div>`;
+  }else{
+    $('#v').innerHTML=`<div class="card"><h2>✨ Asistente IA</h2><p style="font-size:14px;color:var(--mu);margin:0 0 12px">Analiza tus gastos y ahorros y te da consejos personalizados.</p><textarea id="q" rows="2" placeholder="Pregunta algo (opcional): ¿en qué puedo recortar?"></textarea><button class="btn" id="go">Analizar mis finanzas</button></div><div class="card ${AI?'':'hid'}" id="out"><div class="ai" id="ai">${esc(AI)}</div></div>`;
+  }
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t){T=t.dataset.t;view()}
+  else if(t.dataset.p){P=t.dataset.p;view()}
+  else if(t.dataset.add){
+    const m=parseFloat($('#m').value);if(!(m>0)){$('#m').focus();return}
+    const x={id:Date.now(),m,n:$('#n').value.trim(),d:$('#d').value||nowIn()};
+    if(t.dataset.add==='g'){x.c=$('#c').value;S.g.push(x)}else S.a.push(x);
+    save();view();
+  }else if(t.dataset.meta){const v=parseFloat($('#mt').value);if(!(v>0)){$('#mt').focus();return}S.meta=v;save();view()}
+  else if(t.dataset.del){
+    const[ty,id]=t.dataset.del.split(':');const k=ty==='g'?'g':'a';
+    S[k]=S[k].filter(x=>String(x.id)!==id);save();view();
+  }else if(t.id==='go'){
+    const out=$('#out'),ai=$('#ai');out.classList.remove('hid');ai.textContent='Analizando…';t.disabled=true;
+    try{
+      const sample=await claude.use('sample');
+      if(!sample){ai.textContent='La IA no está disponible en este momento.';return}
+      const rec=(l,n)=>l.filter(x=>inP(x,'month')).map(x=>`${x.d} | ${x.c||'ahorro'} | ${x.m} | ${x.n||''}`).join('\n')||'sin datos';
+      const prompt=`Eres un asesor de finanzas personales amable. Responde en español, breve (máx 150 palabras), con 3 consejos concretos y un ánimo final.
+Semana: gastado ${sum(S.g.filter(x=>inP(x,'week')))}, ahorrado ${sum(S.a.filter(x=>inP(x,'week')))}.
+Mes: gastado ${sum(S.g.filter(x=>inP(x,'month')))}, ahorrado ${sum(S.a.filter(x=>inP(x,'month')))}.
+Gastos del mes (fecha|categoría|monto|nota):\n${rec(S.g)}
+Ahorros del mes:\n${rec(S.a)}
+Pregunta del usuario: ${$('#q').value||'ninguna, haz un análisis general'}`;
+      const r=await sample(prompt,{onText:({text})=>{AI=text;ai.textContent=text}});
+      AI=r.text;ai.textContent=AI;
+    }catch(err){ai.textContent='No pude generar el análisis. Intenta de nuevo en un momento.'}
+    finally{t.disabled=false}
+  }
+});
+view();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>
