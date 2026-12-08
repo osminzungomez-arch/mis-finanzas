@@ -72,19 +72,19 @@ S.meta=S.meta||0;S.cur=S.cur||'$';
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>S.cur+Number(n).toLocaleString('es',{maximumFractionDigits:2});
+const money=n=>(n<0?'-':'')+S.cur+Math.abs(Number(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const CAT={comida:'🍔',transporte:'🚌',casa:'🏠',ocio:'🎮',salud:'💊',compras:'🛍️',otros:'📦'};
 const nowIn=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
 function start(p){const d=new Date();d.setHours(0,0,0,0);if(p==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7))}else d.setDate(1);return d}
 const inP=(x,p)=>new Date(x.d)>=start(p||P);
-const sum=l=>l.reduce((a,b)=>a+b.m,0);
+const sum=l=>l.reduce((a,b)=>a+(b.t==='r'?-b.m:b.m),0);
 const fmt=d=>new Date(d).toLocaleString('es',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function seg(){ $('#cur').innerHTML=['$','Q'].map(c=>`<button class="${S.cur===c?'on':''}" data-cur="${c}">${c}</button>`).join('');
   $('#per').innerHTML=['week','month'].map(p=>`<button class="${P===p?'on':''}" data-p="${p}">${p==='week'?'Esta semana':'Este mes'}</button>`).join(''); }
-function chart(arr,col){const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);ds.push(d)}const v=ds.map(d=>sum(arr.filter(x=>new Date(x.d).toDateString()===d.toDateString())));const mx=Math.max(...v,1);return `<div class="ch">${ds.map((d,i)=>`<div><small style="font-size:10px;color:var(--mu)">${v[i]?money(v[i]):''}</small><i style="height:${v[i]/mx*80}px;background:${col}"></i><span>${d.toLocaleDateString('es',{weekday:'short'})}</span></div>`).join('')}</div>`}
+function chart(arr,col){const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);ds.push(d)}const v=ds.map(d=>sum(arr.filter(x=>new Date(x.d).toDateString()===d.toDateString())));const mx=Math.max(...v,1);return `<div class="ch">${ds.map((d,i)=>`<div><small style="font-size:10px;color:var(--mu)">${v[i]?money(v[i]):''}</small><i style="height:${Math.max(v[i],0)/mx*80}px;background:${col}"></i><span>${d.toLocaleDateString('es',{weekday:'short'})}</span></div>`).join('')}</div>`}
 function list(arr,type){
   if(!arr.length)return '<div class="empty">Aún no hay registros</div>';
-  return arr.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="it"><div class="ic">${type==='g'?CAT[x.c]||'📦':'🐷'}</div><div class="m"><b>${esc(x.n||(type==='g'?x.c:'Ahorro'))}</b><span>${fmt(x.d)}</span></div><div class="a ${type==='g'?'neg':'pos'}">${type==='g'?'-':'+'}${money(x.m)}</div><button class="x" data-del="${type}:${x.id}">✕</button></div>`).join('');
+  return arr.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="it"><div class="ic">${type==='g'?CAT[x.c]||'📦':(x.t==='r'?'🏧':'🐷')}</div><div class="m"><b>${esc(x.n||(type==='g'?x.c:(x.t==='r'?'Retiro':'Ahorro')))}</b><span>${fmt(x.d)}</span></div><div class="a ${(type==='g'||x.t==='r')?'neg':'pos'}">${(type==='g'||x.t==='r')?'-':'+'}${money(x.m)}</div><button class="x" data-del="${type}:${x.id}">✕</button></div>`).join('');
 }
 function view(){
   seg();
@@ -100,9 +100,9 @@ function view(){
     ${bars?`<div class="card"><h2>Por categoría</h2>${bars}</div>`:''}
     <div class="card"><h2>Historial</h2>${list(l,'g')}</div>`;
   }else if(T==='s'){
-    const tot=sum(S.a),pct=S.meta>0?Math.min(100,tot/S.meta*100):0,l=S.a.filter(x=>inP(x)),w=sum(S.a.filter(x=>inP(x,'week'))),mo=sum(S.a.filter(x=>inP(x,'month'))),gw=sum(S.g.filter(x=>inP(x,'week'))),gm=sum(S.g.filter(x=>inP(x,'month')));
+    const tot=sum(S.a),pct=S.meta>0?Math.max(0,Math.min(100,tot/S.meta*100)):0,l=S.a.filter(x=>inP(x)),w=sum(S.a.filter(x=>inP(x,'week'))),mo=sum(S.a.filter(x=>inP(x,'month'))),gw=sum(S.g.filter(x=>inP(x,'week'))),gm=sum(S.g.filter(x=>inP(x,'month')));
     $('#v').innerHTML=`<div class="hero s"><small>Ahorrado ${P==='week'?'esta semana':'este mes'}</small><div class="big">${money(sum(l))}</div><small>${l.length} aporte${l.length===1?'':'s'}</small></div>
-    <div class="card"><h2>🐷 Programar ahorro</h2><input id="m" type="number" inputmode="decimal" placeholder="¿Cuánto vas a ahorrar?"><input id="d" type="datetime-local" value="${nowIn()}"><input id="n" placeholder="Meta o nota (opcional)"><button class="btn sv" data-add="a">Guardar ahorro</button></div>
+    <div class="card"><h2>🐷 Programar ahorro</h2><select id="tp"><option value="a">🐷 Ahorrar</option><option value="r">🏧 Retirar de mis ahorros</option></select><input id="m" type="number" inputmode="decimal" placeholder="¿Cuánto vas a ahorrar?"><input id="d" type="datetime-local" value="${nowIn()}"><input id="n" placeholder="Nota (opcional)"><button class="btn sv" data-add="a">Guardar ahorro</button></div>
     <div class="card"><h2>🎯 Meta de ahorro</h2>${S.meta>0?`<div style="display:flex;justify-content:space-between;font-size:14px"><b>${money(tot)}</b><span style="color:var(--mu)">de ${money(S.meta)}</span></div><div class="pg"><i style="width:${pct}%"></i></div><p style="font-size:13px;color:var(--mu);margin:0 0 12px">${pct>=100?'🎉 ¡Meta lograda!':'Te faltan '+money(S.meta-tot)+' ('+Math.round(pct)+'%)'}</p>`:''}<input id="mt" type="number" inputmode="decimal" placeholder="Define tu meta total"><button class="btn sv" data-meta="1">Guardar meta</button></div>
     <div class="card"><h2>📈 Ahorro últimos 7 días</h2>${chart(S.a,'var(--sv)')}</div>
     <div class="card"><h2>📊 Resumen</h2><div class="two"><div class="mini"><small>Ahorro semana</small><b class="pos">${money(w)}</b></div><div class="mini"><small>Ahorro mes</small><b class="pos">${money(mo)}</b></div></div>
@@ -120,7 +120,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.add){
     const m=parseFloat($('#m').value);if(!(m>0)){$('#m').focus();return}
     const x={id:Date.now(),m,n:$('#n').value.trim(),d:$('#d').value||nowIn()};
-    if(t.dataset.add==='g'){x.c=$('#c').value;S.g.push(x)}else S.a.push(x);
+    if(t.dataset.add==='g'){x.c=$('#c').value;S.g.push(x)}else{x.t=$('#tp').value==='r'?'r':'a';S.a.push(x)}
     save();view();
   }else if(t.dataset.meta){const v=parseFloat($('#mt').value);if(!(v>0)){$('#mt').focus();return}S.meta=v;save();view()}
   else if(t.dataset.del){
