@@ -62,13 +62,14 @@ nav button.on{color:var(--pr)}
 <nav><div>
   <button data-t="g"><span>💸</span>Gastos</button>
   <button data-t="s"><span>🐷</span>Ahorro</button>
-  <button data-t="i"><span>✨</span>IA</button>
+  <button data-t="m"><span>⚙️</span>Más</button>
 </div></nav>
 <script>
 const K='mis_finanzas_v1';
 let S={g:[],a:[]},T='g',P='week',AI='';
 try{S=JSON.parse(localStorage.getItem(K))||S}catch(e){}
-S.meta=S.meta||0;S.cur=S.cur||'$';
+S.meta=S.meta||0;S.cur=S.cur||'$';S.bud=S.bud||{};
+let ED=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -82,68 +83,63 @@ const fmt=d=>new Date(d).toLocaleString('es',{weekday:'short',day:'numeric',mont
 function seg(){ $('#cur').innerHTML=['$','Q'].map(c=>`<button class="${S.cur===c?'on':''}" data-cur="${c}">${c}</button>`).join('');
   $('#per').innerHTML=['week','month'].map(p=>`<button class="${P===p?'on':''}" data-p="${p}">${p==='week'?'Esta semana':'Este mes'}</button>`).join(''); }
 function chart(arr,col){const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);ds.push(d)}const v=ds.map(d=>sum(arr.filter(x=>new Date(x.d).toDateString()===d.toDateString())));const mx=Math.max(...v,1);return `<div class="ch">${ds.map((d,i)=>`<div><small style="font-size:10px;color:var(--mu)">${v[i]?money(v[i]):''}</small><i style="height:${Math.max(v[i],0)/mx*80}px;background:${col}"></i><span>${d.toLocaleDateString('es',{weekday:'short'})}</span></div>`).join('')}</div>`}
+function editForm(x,ty){return `<div class="it" style="display:block"><input id="em" type="number" inputmode="decimal" value="${x.m}">${ty==='g'?`<select id="ec">${Object.keys(CAT).map(c=>`<option value="${c}"${c===x.c?' selected':''}>${CAT[c]} ${c}</option>`).join('')}</select>`:`<select id="et"><option value="a"${x.t==='r'?'':' selected'}>🐷 Ahorro</option><option value="r"${x.t==='r'?' selected':''}>🏧 Retiro</option></select>`}<input id="en" value="${esc(x.n||'')}" placeholder="Nota"><input id="ed" type="datetime-local" value="${x.d}"><div class="row"><button class="btn" data-saveedit="1">Guardar</button><button class="btn" style="background:var(--mu)" data-canceledit="1">Cancelar</button></div></div>`}
 function list(arr,type){
   if(!arr.length)return '<div class="empty">Aún no hay registros</div>';
-  return arr.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="it"><div class="ic">${type==='g'?CAT[x.c]||'📦':(x.t==='r'?'🏧':'🐷')}</div><div class="m"><b>${esc(x.n||(type==='g'?x.c:(x.t==='r'?'Retiro':'Ahorro')))}</b><span>${fmt(x.d)}</span></div><div class="a ${(type==='g'||x.t==='r')?'neg':'pos'}">${(type==='g'||x.t==='r')?'-':'+'}${money(x.m)}</div><button class="x" data-del="${type}:${x.id}">✕</button></div>`).join('');
+  return arr.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>(ED&&ED.ty===type&&String(ED.id)===String(x.id))?editForm(x,type):`<div class="it"><div class="ic">${type==='g'?CAT[x.c]||'📦':(x.t==='r'?'🏧':'🐷')}</div><div class="m"><b>${esc(x.n||(type==='g'?x.c:(x.t==='r'?'Retiro':'Ahorro')))}</b><span>${fmt(x.d)}</span></div><div class="a ${(type==='g'||x.t==='r')?'neg':'pos'}">${(type==='g'||x.t==='r')?'-':'+'}${money(x.m)}</div><button class="x" data-edit="${type}:${x.id}">✏️</button><button class="x" data-del="${type}:${x.id}">✕</button></div>`).join('');
 }
 function view(){
   seg();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===T));
-  $('#per').classList.toggle('hid',T==='i');
+  $('#per').classList.toggle('hid',T==='m');
   if(T==='g'){
     const l=S.g.filter(x=>inP(x)),tot=sum(l),by={};
     l.forEach(x=>by[x.c]=(by[x.c]||0)+x.m);
+    const bm={};S.g.filter(x=>inP(x,'month')).forEach(x=>bm[x.c]=(bm[x.c]||0)+x.m);
+    const bud=Object.keys(S.bud).filter(c=>S.bud[c]>0).map(c=>{const sp=bm[c]||0,lim=S.bud[c],pc=Math.min(100,sp/lim*100),ov=sp>lim;return `<div class="bar"><div style="display:flex;justify-content:space-between"><span>${CAT[c]} ${c}</span><b class="${ov?'neg':''}">${money(sp)} / ${money(lim)}</b></div><div class="t"><i style="width:${pc}%;${ov?'background:var(--gs)':''}"></i></div></div>`}).join('');
     const bars=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bar"><div style="display:flex;justify-content:space-between"><span>${CAT[c]} ${c}</span><b>${money(v)}</b></div><div class="t"><i style="width:${v/tot*100}%"></i></div></div>`).join('');
     $('#v').innerHTML=`<div class="hero g"><small>Total gastado ${P==='week'?'esta semana':'este mes'}</small><div class="big">${money(tot)}</div><small>${l.length} gasto${l.length===1?'':'s'} registrado${l.length===1?'':'s'}</small></div>
     <div class="card"><h2>➕ Nuevo gasto</h2><input id="m" type="number" inputmode="decimal" placeholder="Monto"><select id="c">${Object.keys(CAT).map(c=>`<option value="${c}">${CAT[c]} ${c}</option>`).join('')}</select><input id="n" placeholder="Descripción (opcional)"><input id="d" type="datetime-local" value="${nowIn()}"><button class="btn" data-add="g">Guardar gasto</button></div>
     <div class="card"><h2>📈 Últimos 7 días</h2>${chart(S.g,'var(--pr)')}</div>
+    ${bud?`<div class="card"><h2>🎯 Presupuesto del mes</h2>${bud}</div>`:''}
     ${bars?`<div class="card"><h2>Por categoría</h2>${bars}</div>`:''}
     <div class="card"><h2>Historial</h2>${list(l,'g')}</div>`;
   }else if(T==='s'){
     const tot=sum(S.a),pct=S.meta>0?Math.max(0,Math.min(100,tot/S.meta*100)):0,l=S.a.filter(x=>inP(x)),w=sum(S.a.filter(x=>inP(x,'week'))),mo=sum(S.a.filter(x=>inP(x,'month'))),gw=sum(S.g.filter(x=>inP(x,'week'))),gm=sum(S.g.filter(x=>inP(x,'month')));
     $('#v').innerHTML=`<div class="hero s"><small>Ahorrado ${P==='week'?'esta semana':'este mes'}</small><div class="big">${money(sum(l))}</div><small>${l.length} aporte${l.length===1?'':'s'}</small></div>
-    <div class="card"><h2>🐷 Programar ahorro</h2><select id="tp"><option value="a">🐷 Ahorrar</option><option value="r">🏧 Retirar de mis ahorros</option></select><input id="m" type="number" inputmode="decimal" placeholder="¿Cuánto vas a ahorrar?"><input id="d" type="datetime-local" value="${nowIn()}"><input id="n" placeholder="Nota (opcional)"><button class="btn sv" data-add="a">Guardar ahorro</button></div>
+    <div class="card"><h2>🐷 Programar ahorro</h2><select id="tp"><option value="a">🐷 Ahorrar</option><option value="r">🏧 Retirar de mis ahorros</option></select><input id="m" type="number" inputmode="decimal" placeholder="¿Cuánto vas a ahorrar?"><input id="d" type="datetime-local" value="${nowIn()}"><input id="n" placeholder="Nota (opcional)"><label style="display:flex;align-items:center;font-size:13px;color:var(--mu);margin-bottom:10px"><input type="checkbox" id="rg" style="width:auto;margin:0 8px 0 0">Si es retiro, anotarlo también en Gastos</label><button class="btn sv" data-add="a">Guardar ahorro</button></div>
     <div class="card"><h2>🎯 Meta de ahorro</h2>${S.meta>0?`<div style="display:flex;justify-content:space-between;font-size:14px"><b>${money(tot)}</b><span style="color:var(--mu)">de ${money(S.meta)}</span></div><div class="pg"><i style="width:${pct}%"></i></div><p style="font-size:13px;color:var(--mu);margin:0 0 12px">${pct>=100?'🎉 ¡Meta lograda!':'Te faltan '+money(S.meta-tot)+' ('+Math.round(pct)+'%)'}</p>`:''}<input id="mt" type="number" inputmode="decimal" placeholder="Define tu meta total"><button class="btn sv" data-meta="1">Guardar meta</button></div>
     <div class="card"><h2>📈 Ahorro últimos 7 días</h2>${chart(S.a,'var(--sv)')}</div>
     <div class="card"><h2>📊 Resumen</h2><div class="two"><div class="mini"><small>Ahorro semana</small><b class="pos">${money(w)}</b></div><div class="mini"><small>Ahorro mes</small><b class="pos">${money(mo)}</b></div></div>
     <p style="font-size:14px;color:var(--mu);line-height:1.5;margin:12px 0 0">Esta semana ahorraste <b class="pos">${money(w)}</b> y gastaste <b class="neg">${money(gw)}</b>. En el mes llevas <b class="pos">${money(mo)}</b> ahorrados y <b class="neg">${money(gm)}</b> gastados.</p></div>
     <div class="card"><h2>Historial de ahorro</h2>${list(l,'a')}</div>`;
   }else{
-    $('#v').innerHTML=`<div class="card"><h2>✨ Asistente IA</h2><p style="font-size:14px;color:var(--mu);margin:0 0 12px">Analiza tus gastos y ahorros y te da consejos personalizados.</p><textarea id="q" rows="2" placeholder="Pregunta algo (opcional): ¿en qué puedo recortar?"></textarea><button class="btn" id="go">Analizar mis finanzas</button></div><div class="card ${AI?'':'hid'}" id="out"><div class="ai" id="ai">${esc(AI)}</div></div>`;
+    $('#v').innerHTML=`<div class="card"><h2>🎯 Presupuesto mensual</h2><p style="font-size:13px;color:var(--mu);margin:0 0 12px">El máximo que quieres gastar al mes en cada categoría. Déjalo vacío si no quieres límite.</p>${Object.keys(CAT).map(c=>`<div style="display:flex;align-items:center;gap:10px"><span style="width:120px;font-size:14px">${CAT[c]} ${c}</span><input class="bi" data-c="${c}" type="number" inputmode="decimal" placeholder="Sin límite" value="${S.bud[c]||''}"></div>`).join('')}<button class="btn" data-savebud="1">Guardar presupuestos</button></div>
+    <div class="card"><h2>💾 Respaldo de datos</h2><p style="font-size:13px;color:var(--mu);margin:0 0 12px">Guarda tus gastos y ahorros en un archivo, o recupéralos desde uno.</p><button class="btn sv" data-export="1">Guardar respaldo</button><div style="height:10px"></div><label class="btn" style="display:block;text-align:center">Recuperar respaldo<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>`;
   }
 }
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.t){T=t.dataset.t;view()}
+  if(t.dataset.t){T=t.dataset.t;ED=null;view()}
   else if(t.dataset.p){P=t.dataset.p;view()}
   else if(t.dataset.cur){S.cur=t.dataset.cur;save();view()}
   else if(t.dataset.add){
     const m=parseFloat($('#m').value);if(!(m>0)){$('#m').focus();return}
     const x={id:Date.now(),m,n:$('#n').value.trim(),d:$('#d').value||nowIn()};
-    if(t.dataset.add==='g'){x.c=$('#c').value;S.g.push(x)}else{x.t=$('#tp').value==='r'?'r':'a';S.a.push(x)}
+    if(t.dataset.add==='g'){x.c=$('#c').value;S.g.push(x)}else{x.t=$('#tp').value==='r'?'r':'a';S.a.push(x);if(x.t==='r'&&$('#rg').checked)S.g.push({id:Date.now()+1,m,n:x.n||'Retiro de ahorros',d:x.d,c:'otros'})}
     save();view();
   }else if(t.dataset.meta){const v=parseFloat($('#mt').value);if(!(v>0)){$('#mt').focus();return}S.meta=v;save();view()}
   else if(t.dataset.del){
     const[ty,id]=t.dataset.del.split(':');const k=ty==='g'?'g':'a';
     S[k]=S[k].filter(x=>String(x.id)!==id);save();view();
-  }else if(t.id==='go'){
-    const out=$('#out'),ai=$('#ai');out.classList.remove('hid');ai.textContent='Analizando…';t.disabled=true;
-    try{
-      const sample=await claude.use('sample');
-      if(!sample){ai.textContent='La IA no está disponible en este momento.';return}
-      const rec=(l,n)=>l.filter(x=>inP(x,'month')).map(x=>`${x.d} | ${x.c||'ahorro'} | ${x.m} | ${x.n||''}`).join('\n')||'sin datos';
-      const prompt=`Eres un asesor de finanzas personales amable. Responde en español, breve (máx 150 palabras), con 3 consejos concretos y un ánimo final.
-Semana: gastado ${sum(S.g.filter(x=>inP(x,'week')))}, ahorrado ${sum(S.a.filter(x=>inP(x,'week')))}.
-Mes: gastado ${sum(S.g.filter(x=>inP(x,'month')))}, ahorrado ${sum(S.a.filter(x=>inP(x,'month')))}.
-Gastos del mes (fecha|categoría|monto|nota):\n${rec(S.g)}
-Ahorros del mes:\n${rec(S.a)}
-Pregunta del usuario: ${$('#q').value||'ninguna, haz un análisis general'}`;
-      const r=await sample(prompt,{onText:({text})=>{AI=text;ai.textContent=text}});
-      AI=r.text;ai.textContent=AI;
-    }catch(err){ai.textContent='No pude generar el análisis. Intenta de nuevo en un momento.'}
-    finally{t.disabled=false}
   }
+  else if(t.dataset.edit){const[ty,id]=t.dataset.edit.split(':');ED={ty,id};view()}
+  else if(t.dataset.canceledit){ED=null;view()}
+  else if(t.dataset.saveedit){const m=parseFloat($('#em').value);if(!(m>0)){$('#em').focus();return}const k=ED.ty==='g'?'g':'a';const x=S[k].find(o=>String(o.id)===String(ED.id));if(x){x.m=m;x.n=$('#en').value.trim();x.d=$('#ed').value||x.d;if(k==='g')x.c=$('#ec').value;else x.t=$('#et').value==='r'?'r':'a'}ED=null;save();view()}
+  else if(t.dataset.savebud){document.querySelectorAll('.bi').forEach(i=>{const v=parseFloat(i.value);if(v>0)S.bud[i.dataset.c]=v;else delete S.bud[i.dataset.c]});save();T='g';view()}
+  else if(t.dataset.export){const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bolsillo-respaldo-'+nowIn().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()}
 });
+document.addEventListener('change',e=>{if(e.target.id!=='imp')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.g)||!Array.isArray(d.a))throw 0;if(!confirm('¿Reemplazar tus datos actuales con el respaldo?'))return;S=d;S.meta=S.meta||0;S.cur=S.cur||'$';S.bud=S.bud||{};save();T='g';view()}catch(x){alert('El archivo no es un respaldo válido')}};r.readAsText(f)});
 view();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
